@@ -9,6 +9,20 @@ i18n-Schlüssel in beide Richtungen). Selbsttest: `--selftest`.
 
 ---
 
+## R2-WEB3-1 — Selbsttest beweist Wächter 9 für sich
+
+**Branch:** `web/r2-web3-1` von `0d71d52` (Leitstand 27.11.2026 23:50; R2 WEB3, R2-WEB3-1)
+
+| Commit | Was |
+|---|---|
+| `a0969b7` | `pruefe_seite.py --selftest`: Fall „IT ohne Schlüssel“ an einem Schlüssel ohne `data-i18n` (heute `_desc`), erwartet den ganzen Satz von Wächter 9; neu die Richtung „nur in EN“; ohne passenden Schlüssel schlägt der Selbsttest fehl |
+
+**Prüfer:** Mutanten Wächter 9 aus / ohne „fehlt“ / ohne „steht nur in“ → Selbsttest je Exit 1; am alten Selbsttest (`0d71d52`) je Exit 0. index, partner, app, confirmed grün gegen `0d71d52`; `pruefe_wortlaut` OK. Keine Seite geändert.
+
+**OFFEN:** Platzhalter `assets/app/plan_2.jpg` (index.html:713–723) als Fundstelle gemeldet, nicht geändert; entscheidet der Leitstand.
+
+---
+
 ## WEB3 — FAQ berichtigen (sieben Antworten, freigegebener Wortlaut)
 
 **Branch:** `web/web3-faq` von `4004c38` (Leitstand 26.11.2026 22:45; Texte freigegeben von Tim am 26.11.2026, IT noch zur Durchsicht bei Cristina)
