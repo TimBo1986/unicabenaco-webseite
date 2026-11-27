@@ -322,10 +322,24 @@ def selftest():
         print('FEHLGESCHLAGEN — live_schluessel findet %d, woerterbuch %d Schluessel in DE'
               % (len(live_schluessel(blob_de)), len(de)))
         return 1
+    # Wächter 9 für sich (R2-WEB3-1): ein Schlüssel ohne data-i18n, sonst meldet
+    # Punkt 2 mit demselben Anfang und der Fall bliebe auch ohne Wächter 9 grün.
+    # Erwartet wird darum der ganze Satz von Wächter 9, in beiden Richtungen.
+    it, en = woerterbuch(s, 'it'), woerterbuch(s, 'en')
+    k9 = next((x for x in sorted(de) if x in it and x in en
+               and not re.search(r'data-i18n[a-z-]*="%s"' % x, s)), None)
+    if k9 is None:
+        print('FEHLGESCHLAGEN — kein Schluessel ohne data-i18n in allen drei '
+              'Woerterbuechern, Waechter 9 bleibt unbewiesen')
+        return 1
+    blob_en = woerterbuch_roh(s, 'en')
     faelle = [
         ('DOPPELT', blob_de + ',\n  %s:"doppelt"' % k, 'de', 'DOPPELT de.%s' % k),
-        ('IT ohne Schluessel', re.sub(r'(?m)(^\s*|[,{]\s*)%s:"(?:[^"\\]|\\.)*",?' % k, r'\1',
-                                      woerterbuch_roh(s, 'it'), count=1), 'it', 'Schluessel %s fehlt in IT' % k),
+        ('IT ohne Schluessel', re.sub(r'(?m)(^\s*|[,{]\s*)%s:"(?:[^"\\]|\\.)*",?' % k9, r'\1',
+                                      woerterbuch_roh(s, 'it'), count=1), 'it',
+         'Schluessel %s fehlt in IT (steht in DE)' % k9),
+        ('EN mit eigenem Schluessel', blob_en + ',\n  zz_nur_en:"nur en"', 'en',
+         'Schluessel zz_nur_en steht nur in EN, nicht in DE'),
     ]
     for name, neu_blob, lang, erwartet in faelle:
         t = s.replace(woerterbuch_roh(s, lang), neu_blob, 1)
@@ -343,8 +357,9 @@ def selftest():
         return 1
 
     print('OK — Abschnitt mit %d Schluesseln entfernt, %d davon gemeldet. '
-          'Unveraenderte Datei bleibt still. Doppelt, fehlende Sprache und Markup '
-          'ungleich DE werden gemeldet, eine auskommentierte Vorfassung nicht.' % (len(weg), len(treffer)))
+          'Unveraenderte Datei bleibt still. Doppelt, fehlende Sprache (Waechter 9 '
+          'fuer sich, an %s, in beiden Richtungen) und Markup ungleich DE werden '
+          'gemeldet, eine auskommentierte Vorfassung nicht.' % (len(weg), len(treffer), k9))
     return 0
 
 
